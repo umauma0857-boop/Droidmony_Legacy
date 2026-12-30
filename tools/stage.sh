@@ -13,7 +13,7 @@ cp $V/lib64/passthrough/indirect/libdisplay_buffer_vdi_impl.z.so $V/lib64/; cp $
 for f in $O/gles/*_impl.so $O/gles/libgallium*.so; do cp $f $V/lib64/passthrough/; ln -sf ../passthrough/${f##*/} $V/lib64/chipsetsdk/; done
 printf '{"file_format_version":"1.0","ICD":{"library_path":"/vendor/lib64/passthrough/vulkan.msh.so","api_version":"1.3.231"}}\n' > $V/etc/vulkan/icd.d/vulkan_driver_v2$([ $2 = phone ] && echo 00 || echo 10).json
 # the security chip as software (chip/)
-cp $O/chip/libpin_auth_interface_service_3.0.z.so $O/chip/libuser_auth_interface_service_4.1.z.so $V/lib64/; cp $O/chip/libhuks_ca_hdi.z.so $V/lib64/passthrough/indirect/
+cp $O/chip/libpin_auth_interface_service_3.0.z.so $O/chip/libuser_auth_interface_service_4.1.z.so $O/chip/libuser_auth_interface_service_4.0.z.so $V/lib64/; cp $O/chip/libhuks_ca_hdi.z.so $V/lib64/passthrough/indirect/
 # HarmonyOS 6 loads the key engine from passthrough, and chipsetsdk points there. HarmonyOS 7 loads it from passthrough/indirect.
 cp $O/chip/libhuks_ca_hdi.z.so $V/lib64/passthrough/
 mkdir -p $X/root/system/lib64/ndk; cp $O/libteec.so $X/root/system/lib64/ndk/ # the developer mode (chip/teec.c)

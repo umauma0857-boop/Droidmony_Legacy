@@ -60,7 +60,7 @@ runs:
     - name: Security chip
       if: ${{ !cancelled() && inputs.only == '' }} # the others are tried too: one run shows all that is broken
       shell: bash
-      run: "[ -e build/chip/libpin_auth_interface_service_3.0.z.so ] || { sh chip/build.sh; sudo chown -R \"$USER\" build/chip; }"
+      run: "[ -e build/chip/libuser_auth_interface_service_4.0.z.so ] || { sh chip/build.sh; sudo chown -R \"$USER\" build/chip; }"
     - name: Mesa
       if: ${{ !cancelled() && inputs.only == '' }} # the others are tried too: one run shows all that is broken
       shell: bash
