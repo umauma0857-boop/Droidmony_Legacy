@@ -311,6 +311,8 @@ object Firmware {
         // the numbers of the driver hosts: in the firmware's file, which one of ours covers; a container without its original has them in the list made then
         // a phone keeps that file aside as chip_prod/etc/init.hw, and HarmonyOS 6 numbers several hosts differently from HarmonyOS 7
         if (kind == "pc" || kind == "phone") { val theirs = if (kind == "pc") File(aside, "chip_prod/etc/init/hdf_devhost.cfg").let { if (it.isFile) it.readText() else before } else File(root, "chip_prod/etc/init.hw/hdf_devhost.cfg").takeIf { it.isFile }?.readText(); val f = way(hosts); if (theirs != null && f != null && f.isFile) { val b = (if (kind == "pc") hosts(theirs, f.readText()) else phoneHosts(theirs, f.readText())).toByteArray(); put(f, false) { it.write(b) } } }
+        // HarmonyOS 6 keeps the driver manager in vendor/etc/init, which was set aside; HarmonyOS 7 still starts it from system/etc/init
+        if (!File(root, "system/etc/init/hdf_devmgr.cfg").isFile) { val theirs = listOf("vendor/etc/init.hw/hdf_devmgr.cfg", "vendor/etc/init/hdf_devmgr.cfg").firstNotNullOfOrNull { p -> File(root, p).takeIf { it.isFile }?.readText() }; val f = way(hosts); if (theirs != null && f != null && f.isFile) { val nodes = !File(root, "system/etc/init/hdf_peripheral.cfg").isFile; put(f, false) { it.write(manager(f.readText(), theirs, nodes).toByteArray()) } } }
         save(now)
     }
 
@@ -363,6 +365,23 @@ object Firmware {
     /** A phone starts only the hosts in init.msh.cfg. Their numbers come from the firmware, which HarmonyOS 6 and 7 do not share. */
     @Suppress("UNCHECKED_CAST") fun phoneHosts(theirs: String, ours: String): String { val fw = try { ((Json.parse(theirs) as Map<String, Any?>)["services"] as List<Map<String, Any?>>).associateBy { it["name"] as String } } catch (e: Exception) { return ours }; val d = try { LinkedHashMap(Json.parse(ours) as Map<String, Any?>) } catch (e: Exception) { return ours }
         d["services"] = (d["services"] as? List<Map<String, Any?>> ?: return ours).map { s -> val f = fw[s["name"]]; val p = s["path"] as? List<*>; if (f != null && p?.firstOrNull()?.toString()?.endsWith("/hdf_devhost") == true && f["path"] is List<*>) LinkedHashMap(s).also { it["path"] = f["path"] } else s }; return Json.write(d) }
+
+    /**
+     * HarmonyOS 7 starts the driver manager from system/etc/init. HarmonyOS 6 starts it from vendor/etc/init, which a container sets aside, and init.msh.cfg never named it.
+     * Without that manager the hosts run and then leave, the composer never publishes its service, and render_service waits. The manager, and the two device nodes it needs, are taken from the firmware's own files.
+     */
+    @Suppress("UNCHECKED_CAST") fun manager(ours: String, theirs: String, nodes: Boolean): String {
+        val service = try { ((Json.parse(theirs) as Map<String, Any?>)["services"] as List<Map<String, Any?>>).firstOrNull { it["name"] == "hdf_devmgr" } } catch (e: Exception) { null } ?: return ours
+        val d = try { LinkedHashMap(Json.parse(ours) as Map<String, Any?>) } catch (e: Exception) { return ours }
+        val all = (d["services"] as? List<Map<String, Any?>> ?: return ours).toMutableList()
+        if (all.none { it["name"] == "hdf_devmgr" }) { val at = all.indexOfFirst { (it["path"] as? List<*>)?.firstOrNull()?.toString()?.endsWith("/hdf_devhost") == true }; all.add(if (at < 0) all.size else at, service) }
+        d["services"] = all
+        if (nodes) { val jobs = (d["jobs"] as? List<Map<String, Any?>>)?.map { LinkedHashMap(it) }?.toMutableList() ?: mutableListOf(); val i = jobs.indexOfFirst { it["name"] == "pre-init" }
+            val job = if (i < 0) LinkedHashMap<String, Any?>().also { it["name"] = "pre-init"; it["cmds"] = emptyList<String>(); jobs.add(0, it) } else jobs[i]
+            val cmds = ((job["cmds"] as? List<*>)?.map { it.toString() } ?: emptyList()).toMutableList(); for (c in listOf("chown hdf_devmgr uhdf_driver /dev/dev_mgr", "chown hdf_devmgr uhdf_driver /dev/hdf_kevent")) if (c !in cmds) cmds += c
+            job["cmds"] = cmds; if (i >= 0) jobs[i] = job; d["jobs"] = jobs }
+        return Json.write(d)
+    }
 
     /**
      * Droidmony 0.1 and 0.2 changed one instruction in the computer's keyboard app, which should show a keyboard on the screen. HarmonyOS then refused the app for its signature and did not install it.
