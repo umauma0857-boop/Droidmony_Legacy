@@ -74,7 +74,7 @@ class NetSource(address: String, private val stop: () -> Boolean = { false }, pr
 class Pack(val model: String, val code: String, val at: Long, val packed: Long, val size: Long) {
     /** 20700107 is 7.0.0.107 */
     val version get() = Regex("^\\d(\\d\\d)(\\d)(\\d)(\\d{3})$").find(code.trim())?.let { m -> m.groupValues.drop(1).joinToString(".") { it.toInt().toString() } } ?: code
-    val offer get() = Firmware.offers.firstOrNull { o -> o.model.split(';').any { it.isNotEmpty() && it in model.split(';') } }
+    val offer get() = Firmware.match(model, version)
 }
 
 object Firmware {
@@ -82,7 +82,11 @@ object Firmware {
     val offers = listOf(
         Offer("pura70-7.0.0.107", "Pura 70 Pro+", "7.0.0.107 SP8", "phone", "HBN-AL00;HBN-AL10;HBN-AL80", "$HOST/6e/v3/v8JuxUb2TBejup8P2vgrrQ/full/update_full_base.zip", 7050120690),
         Offer("matebook-7.0.0.105", "MateBook Pro", "7.0.0.105 SP10", "pc", "HAD-W24", "$HOST/b3/v3/1T3Rl5lJSrmu4ysms3HOZw/full/update_full_base.zip", 11960779168),
+        Offer("pura70-6.0.0.107", "Pura 70 Pro+", "6.0.0.107 SP2", "phone", "HBN-AL00;HBN-AL10;HBN-AL80", "$HOST/ad/v3/n1kbIStWSjqJxClvUqL6vQ/full/update_full_base.zip", 6683983841),
+        Offer("matebook-6.1.0.130", "MateBook Pro", "6.1.0.130 SP15", "pc", "HAD-W24", "$HOST/b9/v3/gXTGT8ZnSTaomonFYoETrA/full/update_full_base.zip", 12224470154),
     )
+    /** The known package for this model and HarmonyOS version, if there is one. Model alone is not enough: the same phone has HarmonyOS 6 and 7 packages. */
+    fun match(model: String, version: String) = offers.firstOrNull { o -> o.model.split(';').any { it.isNotEmpty() && it in model.split(';') } && o.version.substringBefore(' ') == version }
     const val MIN_PACKAGE_BYTES = 512L shl 20
     private const val CHECKPOINT_BYTES = 8L shl 20
 

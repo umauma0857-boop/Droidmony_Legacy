@@ -16,7 +16,7 @@
 
 ---
 
-Droidmony starts HUAWEI's own HarmonyOS 7 on your Android phone. Its programs run directly on the phone's CPU, and Droidmony's runtime takes the kernel's place. Besides the HarmonyOS of the Pura 70 Pro+, it also runs the desktop one of the MateBook Pro.
+Droidmony starts HUAWEI's own HarmonyOS on your Android phone. Its programs run directly on the phone's CPU, and Droidmony's runtime takes the kernel's place. Besides the HarmonyOS of the Pura 70 Pro+, it also runs the desktop one of the MateBook Pro. HarmonyOS 7 is the version that has been tried on phones; HarmonyOS 6 packages of the same two models can be chosen when a container is made.
 
 > **Work in progress.** Expect rough edges. Snapdragon phones are supported; Mali and Immortalis GPUs are on trial: on a Xiaomi 15T Pro (Dimensity 9400+, Immortalis-G925) it starts, and the lock screen, the home screen and the settings are drawn right. No other Mali phone has been tried: [which Mali GPUs may work, and pictures](docs/mali.md).
 
@@ -59,7 +59,7 @@ More in [docs/how-it-works.md](docs/how-it-works.md).
 
 1. Download the APK from the [releases](https://github.com/NarYuki/Droidmony/releases/latest) and install it, or [build it yourself](docs/building.md).
 2. Open Droidmony and lift the limits on battery and processes in its setup. HarmonyOS runs more than 100 processes.
-3. Create a container. The app downloads the firmware from HUAWEI's server (7 GB, or 12 GB for the desktop), or takes an update package you already have.
+3. Create a container. The app downloads the firmware from HUAWEI's server (about 6–7 GB, or 12 GB for the desktop), or takes an update package you already have. HarmonyOS 7 and HarmonyOS 6 can both be chosen.
 4. Start it, and go through the setup guide.
 
 Android 12 and Linux 4.19 or newer are needed. Making a container needs 13 GB of free storage, or 22 GB for the desktop.
