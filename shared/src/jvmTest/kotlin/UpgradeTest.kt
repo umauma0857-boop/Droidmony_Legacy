@@ -98,6 +98,13 @@ class UpgradeTest {
         val keptSensor = Firmware.hosts(list(42, ",{\"name\":\"sensor_host\",\"path\":[\"/vendor/bin/hdf_devhost\",\"-i\",\"28\"]}"), list(0, ",{\"name\":\"sensor_host\",\"path\":[\"/vendor/bin/hdf_devhost\",\"-i\",\"12\"]}"))
         assertTrue("sensor_host" in keptSensor && "\"28\"" in keptSensor && "\"12\"" !in keptSensor, keptSensor) }
 
+    /** HarmonyOS 6 of the phone numbers the sensor host 11; the list written for HarmonyOS 7 says 12. The container takes the firmware's number. */
+    @Test fun phoneHosts() { val ours = "{\"services\":[{\"name\":\"sensor_host\",\"path\":[\"/vendor/bin/hdf_devhost\",\"-i\",\"12\",\"-n\",\"sensor_host\"]},{\"name\":\"composer_host\",\"path\":[\"/vendor/bin/hdf_devhost\",\"-i\",\"8\",\"-n\",\"composer_host\"]}]}"
+        val theirs = "{\"services\":[{\"name\":\"sensor_host\",\"path\":[\"/vendor/bin/hdf_devhost\",\"-i\",\"11\",\"-n\",\"sensor_host\"]},{\"name\":\"composer_host\",\"path\":[\"/vendor/bin/hdf_devhost\",\"-i\",\"8\",\"-n\",\"composer_host\"]}]}"
+        val a = archive("phone-hosts", files = arrayOf("root/vendor/etc/init.msh.cfg" to ours)); val c = firmware("phone-hosts"); c.put("root/chip_prod/etc/init/hdf_devhost.cfg", theirs); Firmware.adjust(c, "phone", a)
+        val t = c.text("root/vendor/etc/init.msh.cfg")!!; assertTrue("\"11\"" in t && "\"12\"" !in t && "\"8\"" in t && "usb_host" !in t, t); assertEquals(theirs, c.text("root/chip_prod/etc/init.hw/hdf_devhost.cfg"))
+        val kept = Firmware.phoneHosts(theirs, ours); assertTrue("\"11\"" in kept && "\"12\"" !in kept, kept); assertEquals(ours, Firmware.phoneHosts("not a list", ours)) }
+
     /** Real logs, if there are any: DROIDMONY_STARTS names files, "+" before those of starts that came through and "-" before those that did not. */
     @Test fun starts() { for (x in System.getenv("DROIDMONY_STARTS")?.split(':') ?: return) { val s = Startup(); val t = File(x.drop(1)).readText(); var was = 0f; for (c in t.chunked(9000)) { s.feed(c); s.load?.let { assertTrue(it.part >= was); was = it.part } }; s.feed(""); println("$x ${s.load} up=${s.up} ${s.fault?.kind} ${s.fault?.program} ${s.fault?.how}"); assertEquals(x[0] == '-', s.fault != null, x) } }
 

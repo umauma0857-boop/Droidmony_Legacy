@@ -309,7 +309,8 @@ object Firmware {
         amend("vendor/etc/audio/audio_policy_config.xml") { sound(String(it)).toByteArray() }
         amend("system/etc/init/resource_schedule_service.cfg") { bare(String(it)).toByteArray() }
         // the numbers of the driver hosts: in the firmware's file, which one of ours covers; a container without its original has them in the list made then
-        if (kind == "pc") { val theirs = File(aside, "chip_prod/etc/init/hdf_devhost.cfg").let { if (it.isFile) it.readText() else before }; val f = way(hosts); if (theirs != null && f != null && f.isFile) { val b = hosts(theirs, f.readText()).toByteArray(); put(f, false) { it.write(b) } } }
+        // a phone keeps that file aside as chip_prod/etc/init.hw, and HarmonyOS 6 numbers several hosts differently from HarmonyOS 7
+        if (kind == "pc" || kind == "phone") { val theirs = if (kind == "pc") File(aside, "chip_prod/etc/init/hdf_devhost.cfg").let { if (it.isFile) it.readText() else before } else File(root, "chip_prod/etc/init.hw/hdf_devhost.cfg").takeIf { it.isFile }?.readText(); val f = way(hosts); if (theirs != null && f != null && f.isFile) { val b = (if (kind == "pc") hosts(theirs, f.readText()) else phoneHosts(theirs, f.readText())).toByteArray(); put(f, false) { it.write(b) } } }
         save(now)
     }
 
@@ -358,6 +359,10 @@ object Firmware {
     /** The driver hosts have other numbers in every firmware. */
     @Suppress("UNCHECKED_CAST") fun hosts(theirs: String, ours: String): String { val fw = ((Json.parse(theirs) as Map<String, Any?>)["services"] as List<Map<String, Any?>>).associateBy { it["name"] as String }; val d = LinkedHashMap(Json.parse(ours) as Map<String, Any?>)
         d["services"] = (d["services"] as List<Map<String, Any?>>).mapNotNull { s -> val f = fw[s["name"]]; if ((s["name"] == "vibrator_host" || s["name"] == "sensor_host") && f == null) null else if (f != null && (s["path"] as List<String>)[0].endsWith("/hdf_devhost")) LinkedHashMap(s).also { it["path"] = f["path"] } else s } + listOfNotNull(fw["usb_host"]); return Json.write(d) }
+
+    /** A phone starts only the hosts in init.msh.cfg. Their numbers come from the firmware, which HarmonyOS 6 and 7 do not share. */
+    @Suppress("UNCHECKED_CAST") fun phoneHosts(theirs: String, ours: String): String { val fw = try { ((Json.parse(theirs) as Map<String, Any?>)["services"] as List<Map<String, Any?>>).associateBy { it["name"] as String } } catch (e: Exception) { return ours }; val d = try { LinkedHashMap(Json.parse(ours) as Map<String, Any?>) } catch (e: Exception) { return ours }
+        d["services"] = (d["services"] as? List<Map<String, Any?>> ?: return ours).map { s -> val f = fw[s["name"]]; val p = s["path"] as? List<*>; if (f != null && p?.firstOrNull()?.toString()?.endsWith("/hdf_devhost") == true && f["path"] is List<*>) LinkedHashMap(s).also { it["path"] = f["path"] } else s }; return Json.write(d) }
 
     /**
      * Droidmony 0.1 and 0.2 changed one instruction in the computer's keyboard app, which should show a keyboard on the screen. HarmonyOS then refused the app for its signature and did not install it.
