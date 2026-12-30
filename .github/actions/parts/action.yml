@@ -14,7 +14,7 @@ runs:
       shell: bash
       run: |
         sudo apt-get update -q > /dev/null
-        sudo apt-get install -yq --no-install-recommends clang lld llvm bison flex glslang-tools python3-venv patch libarchive-tools pkg-config llvm-18-dev libclang-18-dev libclang-cpp18-dev clang-18 libclc-18-dev libllvmspirvlib-18-dev llvm-spirv-18 spirv-tools libelf-dev zlib1g-dev libdrm-dev > /dev/null
+        sudo apt-get install -yq --no-install-recommends clang lld llvm bison flex glslang-tools python3-venv patch patchelf libarchive-tools pkg-config llvm-18-dev libclang-18-dev libclang-cpp18-dev clang-18 libclc-18-dev libllvmspirvlib-18-dev llvm-spirv-18 spirv-tools libelf-dev zlib1g-dev libdrm-dev > /dev/null
         python3 -m venv "$RUNNER_TEMP/py"
         "$RUNNER_TEMP/py/bin/pip" install -q -r drivers/mesa/requirements.txt
         echo "$RUNNER_TEMP/py/bin" >> "$GITHUB_PATH"
