@@ -16,7 +16,7 @@
 
 ---
 
-Droidmonyは、HUAWEI純正のHarmonyOS 7をAndroidスマホで起動します。プログラムはスマホのCPUで直接動き、カーネルの役目はDroidmonyのランタイムが引き受けます。Pura 70 Pro+のHarmonyOSに加えて、MateBook ProのデスクトップHarmonyOSも動きます。
+Droidmonyは、HUAWEI純正のHarmonyOSをAndroidスマホで起動します。プログラムはスマホのCPUで直接動き、カーネルの役目はDroidmonyのランタイムが引き受けます。Pura 70 Pro+のHarmonyOSに加えて、MateBook ProのデスクトップHarmonyOSも動きます。実機で試したのはHarmonyOS 7です。コンテナを作るときに、同じ2機種のHarmonyOS 6のパッケージも選べます。
 
 > **開発中です。** 動かない機能や表示の不具合が残っています。Snapdragon搭載スマホに対応しています。Mali・ImmortalisのGPUは試験中です（[一覧](docs/mali.md)）。
 
@@ -59,7 +59,7 @@ HarmonyOSのプロセスは、1つずつがアプリの中の普通のLinuxプ�
 
 1. [リリース](https://github.com/NarYuki/Droidmony/releases/latest)からAPKをダウンロードして、インストールします。[自分でビルド](docs/building.md)することもできます。
 2. Droidmonyを開き、初回セットアップで電池とプロセス数の制限を外します。HarmonyOSは100個以上のプロセスを使います。
-3. コンテナを作ります。ファームウェアはアプリがHUAWEIのサーバーからダウンロードします（7GB、デスクトップは12GB）。手持ちのアップデートファイルも使えます。
+3. コンテナを作ります。ファームウェアはアプリがHUAWEIのサーバーからダウンロードします（約6〜7GB、デスクトップは12GB）。手持ちのアップデートファイルも使えます。HarmonyOS 7とHarmonyOS 6のどちらも選べます。
 4. 起動して、初期設定を進めます。
 
 Android 12以降、カーネル4.19以上が必要です。コンテナの作成には13GB、デスクトップは22GBの空き容量が必要です。

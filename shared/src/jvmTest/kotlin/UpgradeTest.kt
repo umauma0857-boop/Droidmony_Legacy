@@ -98,6 +98,25 @@ class UpgradeTest {
         val keptSensor = Firmware.hosts(list(42, ",{\"name\":\"sensor_host\",\"path\":[\"/vendor/bin/hdf_devhost\",\"-i\",\"28\"]}"), list(0, ",{\"name\":\"sensor_host\",\"path\":[\"/vendor/bin/hdf_devhost\",\"-i\",\"12\"]}"))
         assertTrue("sensor_host" in keptSensor && "\"28\"" in keptSensor && "\"12\"" !in keptSensor, keptSensor) }
 
+    /** HarmonyOS 6 of the phone numbers the sensor host 11; the list written for HarmonyOS 7 says 12. The container takes the firmware's number. */
+    @Test fun phoneHosts() { val ours = "{\"services\":[{\"name\":\"sensor_host\",\"path\":[\"/vendor/bin/hdf_devhost\",\"-i\",\"12\",\"-n\",\"sensor_host\"]},{\"name\":\"composer_host\",\"path\":[\"/vendor/bin/hdf_devhost\",\"-i\",\"8\",\"-n\",\"composer_host\"]}]}"
+        val theirs = "{\"services\":[{\"name\":\"sensor_host\",\"path\":[\"/vendor/bin/hdf_devhost\",\"-i\",\"11\",\"-n\",\"sensor_host\"]},{\"name\":\"composer_host\",\"path\":[\"/vendor/bin/hdf_devhost\",\"-i\",\"8\",\"-n\",\"composer_host\"]}]}"
+        val a = archive("phone-hosts", files = arrayOf("root/vendor/etc/init.msh.cfg" to ours)); val c = firmware("phone-hosts"); c.put("root/chip_prod/etc/init/hdf_devhost.cfg", theirs); Firmware.adjust(c, "phone", a)
+        val t = c.text("root/vendor/etc/init.msh.cfg")!!; assertTrue("\"11\"" in t && "\"12\"" !in t && "\"8\"" in t && "usb_host" !in t, t); assertEquals(theirs, c.text("root/chip_prod/etc/init.hw/hdf_devhost.cfg"))
+        val kept = Firmware.phoneHosts(theirs, ours); assertTrue("\"11\"" in kept && "\"12\"" !in kept, kept); assertEquals(ours, Firmware.phoneHosts("not a list", ours)) }
+
+    /** HarmonyOS 6 starts the driver manager from vendor/etc/init, which the container sets aside. The manager has to be named in init.msh.cfg, or the composer never comes up. HarmonyOS 7 still starts it from system/etc/init. */
+    @Test fun driverManager() {
+        val ours = "{\"services\":[{\"name\":\"composer_host\",\"path\":[\"/vendor/bin/hdf_devhost\",\"-i\",\"8\",\"-n\",\"composer_host\"]}],\"jobs\":[{\"name\":\"pre-init\",\"cmds\":[\"export PATH /bin\"]}]}"
+        val theirs = "{\"services\":[{\"name\":\"hdf_devmgr\",\"path\":[\"/vendor/bin/hdf_devmgr\"],\"uid\":\"hdf_devmgr\"}]}"
+        val added = Firmware.manager(ours, theirs, true); assertTrue("hdf_devmgr" in added && "/vendor/bin/hdf_devmgr" in added && "/dev/dev_mgr" in added && added.indexOf("hdf_devmgr") < added.indexOf("composer_host"), added)
+        assertEquals(added, Firmware.manager(added, theirs, true))
+        val a = archive("hos6-mgr", files = arrayOf("root/vendor/etc/init.msh.cfg" to ours)); val c = firmware("hos6-mgr"); c.put("root/vendor/etc/init/hdf_devmgr.cfg", theirs); c.put("root/chip_prod/etc/init/hdf_devhost.cfg", "{\"services\":[]}"); Firmware.adjust(c, "phone", a)
+        val t = c.text("root/vendor/etc/init.msh.cfg")!!; assertTrue("hdf_devmgr" in t && "/vendor/bin/hdf_devmgr" in t && "/dev/hdf_kevent" in t, t); assertTrue(c.text("root/vendor/etc/init.hw/hdf_devmgr.cfg")!!.contains("hdf_devmgr"))
+        val seven = firmware("hos7-mgr"); seven.put("root/system/etc/init/hdf_devmgr.cfg", "{\"services\":[{\"name\":\"hdf_devmgr\",\"path\":[\"/system/bin/hdf_devmgr\"]}]}"); seven.put("root/vendor/etc/init/hdf_devmgr.cfg", theirs); seven.put("root/chip_prod/etc/init/hdf_devhost.cfg", "{\"services\":[]}"); Firmware.adjust(seven, "phone", a)
+        assertFalse("hdf_devmgr" in seven.text("root/vendor/etc/init.msh.cfg")!!)
+    }
+
     /** Real logs, if there are any: DROIDMONY_STARTS names files, "+" before those of starts that came through and "-" before those that did not. */
     @Test fun starts() { for (x in System.getenv("DROIDMONY_STARTS")?.split(':') ?: return) { val s = Startup(); val t = File(x.drop(1)).readText(); var was = 0f; for (c in t.chunked(9000)) { s.feed(c); s.load?.let { assertTrue(it.part >= was); was = it.part } }; s.feed(""); println("$x ${s.load} up=${s.up} ${s.fault?.kind} ${s.fault?.program} ${s.fault?.how}"); assertEquals(x[0] == '-', s.fault != null, x) } }
 

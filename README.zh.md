@@ -16,7 +16,7 @@
 
 ---
 
-Droidmony 可以在 Android 手机上启动 HUAWEI 原版的 HarmonyOS 7。程序直接在手机的 CPU 上运行，内核的工作由 Droidmony 的运行时承担。除了 Pura 70 Pro+ 的 HarmonyOS，也可以运行 MateBook Pro 的桌面版 HarmonyOS。
+Droidmony 可以在 Android 手机上启动 HUAWEI 原版的 HarmonyOS。程序直接在手机的 CPU 上运行，内核的工作由 Droidmony 的运行时承担。除了 Pura 70 Pro+ 的 HarmonyOS，也可以运行 MateBook Pro 的桌面版 HarmonyOS。已在手机上验证的是 HarmonyOS 7；创建容器时也可以选择同一机型的 HarmonyOS 6 固件包。
 
 > **仍在开发中。** 部分功能还无法使用，显示也存在一些问题。目前支持搭载 Snapdragon 芯片的手机；Mali 和 Immortalis GPU 正在试验中（[列表](docs/mali.md)）。
 
@@ -59,7 +59,7 @@ HarmonyOS 的每个进程都作为应用内的普通 Linux 进程运行。Androi
 
 1. 从[发布页面](https://github.com/NarYuki/Droidmony/releases/latest)下载 APK 并安装，也可以[自行构建](docs/building.zh.md)。
 2. 打开 Droidmony，在初次设置中解除电池和进程数的限制。HarmonyOS 会使用 100 多个进程。
-3. 创建容器。应用会从 HUAWEI 的服务器下载固件（7 GB，桌面版为 12 GB），也可以使用已有的更新包。
+3. 创建容器。应用会从 HUAWEI 的服务器下载固件（约 6–7 GB，桌面版为 12 GB），也可以使用已有的更新包。HarmonyOS 7 与 HarmonyOS 6 都可以选择。
 4. 启动容器，完成初始设置。
 
 需要 Android 12 或更高版本，以及 4.19 或更高版本的内核。创建容器需要 13 GB 可用空间，桌面版需要 22 GB。

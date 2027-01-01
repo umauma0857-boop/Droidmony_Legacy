@@ -30,7 +30,7 @@ object Store {
     /** HarmonyOS' screen as it was when it was last seen (Main.java). */
     @JvmStatic fun picture(c: Context, id: String) = File(c.filesDir, "devices/$id.jpg")
     /** The firmware a container runs: "7.0.0.107 SP8". */
-    fun version(c: Context, d: Device): String = d.conf[Fleet.VERSION].ifEmpty { versions.getOrPut(d.id) { Regex("const\\.ohos\\.fullname\\s*=\\s*OpenHarmony-([0-9.]+)").find(read(File(root(c, d.id), "system/etc/param/ohos.para")))?.groupValues?.get(1) ?: "" } }
+    fun version(c: Context, d: Device): String = d.conf[Fleet.VERSION].ifEmpty { versions.getOrPut(d.id) { val r = root(c, d.id); val full = Regex("const\\.ohos\\.fullname\\s*=\\s*OpenHarmony-([0-9.]+)"); listOf("system/etc/param/ohos.para", "system/etc/param/ohos_const/ohos.para").firstNotNullOfOrNull { full.find(read(File(r, it)))?.groupValues?.get(1) } ?: "" } }
     private val versions = java.util.concurrent.ConcurrentHashMap<String, String>()
 
     private fun appFile(c: Context) = File(c.filesDir, "devices/app")

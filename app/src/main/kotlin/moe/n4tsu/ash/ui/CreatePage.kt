@@ -109,7 +109,7 @@ import kotlinx.coroutines.*
                 pick(R.drawable.ic_upload_file, l.t(R.string.a_saved_firmware), l.t(R.string.choose_its_zip_file), way == "file") { way = "file" }
                 if (l.devices.isNotEmpty()) pick(R.drawable.ic_content_copy, l.t(R.string.from_a_container), l.t(R.string.shares_its_system_or_copies), way == "share") { way = "share" } } }
             "net" -> Question(R.drawable.ic_download, t(R.string.which_harmonyos), t(R.string.a_phones_fits_this_screen)) {
-                Row(Modifier.height(IntrinsicSize.Max), Arrangement.spacedBy(12.dp)) { for (o in Firmware.offers) OfferCard(o, o.id == offer, Modifier.weight(1f).fillMaxHeight()) { offer = o.id } }
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) { for (row in Firmware.offers.chunked(2)) Row(Modifier.height(IntrinsicSize.Max), Arrangement.spacedBy(12.dp)) { for (o in row) OfferCard(o, o.id == offer, Modifier.weight(1f).fillMaxHeight()) { offer = o.id }; if (row.size == 1) Spacer(Modifier.weight(1f)) } }
                 Group { pick(R.drawable.ic_lan, l.t(R.string.another_address), l.t(R.string.a_full_package_on_a), net == null) { offer = "" } }
                 if (net == null) { val bad = url.isNotEmpty() && !NetSource.good(url); OutlinedTextField(url, { url = it.trim() }, Modifier.fillMaxWidth(), label = { Text("URL") }, placeholder = { Text("https://…/update_full_base.zip") }, isError = bad, supportingText = if (bad) { { Text(t(R.string.only_addresses_of_huaweis_servers)) } } else null, shape = MaterialTheme.shapes.large, maxLines = 4) }
                 if (cachedHit != null) Notice(R.drawable.ic_check_circle, t(R.string.cached_firmware_found, cachedHit.name))
